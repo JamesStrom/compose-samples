@@ -16,17 +16,6 @@
 
 <resources>
 
-    <style name="Theme.JetChat" parent="Theme.MaterialComponents.DayNight.DarkActionBar" />
-
-    <style name="Theme.JetChat.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
-    <style name="Theme.JetChat.AppBarOverlay" parent="ThemeOverlay.MaterialComponents.Dark.ActionBar" />
-
-    <style name="Theme.JetChat.PopupOverlay" parent="ThemeOverlay.MaterialComponents.Light" />
-
-    <style name="Widget.JetChat.NavigationView" parent="Widget.MaterialComponents.NavigationView" />
+    <style name="Widget.Jetchat.NavigationView" parent="Widget.MaterialComponents.NavigationView" />
 
 </resources>
