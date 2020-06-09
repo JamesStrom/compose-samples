@@ -17,12 +17,15 @@
 package com.example.jetsnack.ui
 
 import androidx.compose.Composable
-import androidx.ui.foundation.Text
-import com.example.jetsnack.ui.theme.AppTheme
+import com.example.jetsnack.ui.home.Home
+import com.example.jetsnack.ui.theme.JetsnackTheme
+import com.example.jetsnack.ui.utils.ProvideInsets
 
 @Composable
 fun JetsnackApp() {
-    AppTheme {
-        Text(text = "Jetsnack!")
+    ProvideInsets {
+        JetsnackTheme {
+            Home(onSnackClick = { /* todo */ })
+        }
     }
 }
