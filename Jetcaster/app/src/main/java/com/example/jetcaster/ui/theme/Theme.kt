@@ -17,21 +17,14 @@
 package com.example.jetcaster.ui.theme
 
 import androidx.compose.Composable
-import androidx.ui.foundation.isSystemInDarkTheme
 import androidx.ui.material.MaterialTheme
 import androidx.ui.material.darkColorPalette
-import androidx.ui.material.lightColorPalette
 
 @Composable
 fun JetcasterTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colors = if (darkTheme) {
-        darkColorPalette()
-    } else {
-        lightColorPalette()
-    }
+    val colors = darkColorPalette()
 
     MaterialTheme(
         colors = colors,
