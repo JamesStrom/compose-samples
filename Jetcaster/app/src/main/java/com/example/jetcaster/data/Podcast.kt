@@ -16,8 +16,10 @@
 
 package com.example.jetcaster.data
 
+import androidx.compose.Immutable
 import java.time.OffsetDateTime
 
+@Immutable
 data class Podcast(
     val uri: String,
     val title: String,
@@ -26,7 +28,5 @@ data class Podcast(
     val imageUrl: String? = null,
     val categories: Set<Category> = emptySet(),
     val copyright: String? = null,
-    val episodes: List<Episode> = emptyList()
-) {
-    val lastEpisodeDate: OffsetDateTime? by lazy { episodes.map { it.published }.max() }
-}
+    val lastEpisodeDate: OffsetDateTime? = null
+)

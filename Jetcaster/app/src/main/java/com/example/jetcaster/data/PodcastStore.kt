@@ -16,10 +16,13 @@
 
 package com.example.jetcaster.data
 
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withContext
 
 /**
@@ -27,29 +30,48 @@ import kotlinx.coroutines.withContext
  *
  * Currently this is backed only with data in memory. Ideally this would be backed by a
  * Room database, to allow persistence and easier querying.
+ *
+ * @param mainDispatcher The main app [CoroutineDispatcher]
+ * @param computationDispatcher [CoroutineDispatcher] to run computationally heavy tasks on
  */
-class PodcastStore {
-    val podcasts: Flow<List<Podcast>>
-        get() = _podcasts
+class PodcastStore(
+    private val mainDispatcher: CoroutineDispatcher,
+    private val computationDispatcher: CoroutineDispatcher
+) {
+    val items: Flow<Collection<Podcast>>
+        get() = _items.map { it.values }
 
-    private val _podcasts = MutableStateFlow(emptyList<Podcast>())
+    private val _items = MutableStateFlow(emptyMap<String, Podcast>())
 
     /**
-     * Returns a flow containing a list of all podcasts in the given [category].
+     * Return a flow containing the [Podcast] with the given [uri].
      */
-    fun podcastsInCategory(category: Category): Flow<List<Podcast>> = _podcasts.map { podcasts ->
-        podcasts.filter { podcast ->
-            podcast.categories.any { it == category }
-        }
+    fun podcastWithUri(uri: String): Flow<Podcast> {
+        return _items.mapNotNull { it[uri] }.distinctUntilChanged()
     }
+
+    /**
+     * Returns a flow containing the entire collection of podcasts, sorted by the last episode
+     * publish date for each podcast.
+     */
+    fun sortedByLastEpisodeDate(
+        descending: Boolean = true
+    ): Flow<List<Podcast>> = _items.map { podcasts ->
+        // Run on the default dispatcher, since sorting is non-trivial
+        if (descending) {
+            podcasts.values.sortedByDescending { it.lastEpisodeDate }
+        } else {
+            podcasts.values.sortedBy { it.lastEpisodeDate }
+        }
+    }.flowOn(computationDispatcher)
 
     /**
      * Add a new [Podcast] to this store.
      *
      * This automatically switches to the main thread to maintain thread consistency.
      */
-    suspend fun addPodcast(podcast: Podcast) = withContext(Dispatchers.Main) {
-        _podcasts.value = _podcasts.value + podcast
+    suspend fun addPodcast(podcast: Podcast) = withContext(mainDispatcher) {
+        _items.value = _items.value.toMutableMap().apply { put(podcast.uri, podcast) }
     }
 
     /**
@@ -57,22 +79,9 @@ class PodcastStore {
      *
      * This automatically switches to the main thread to maintain thread consistency.
      */
-    suspend fun clear() = withContext(Dispatchers.Main) {
-        _podcasts.value = emptyList()
+    suspend fun clear() = withContext(mainDispatcher) {
+        _items.value = emptyMap()
     }
-}
 
-/**
- * Returns a flow containing the entire list of podcasts, sorted by the last episode
- * publish date for each podcast.
- */
-fun Flow<List<Podcast>>.sortedByLastEpisodeDate(descending: Boolean = true) = map { podcasts ->
-    withContext(Dispatchers.Default) {
-        // Run on the default dispatcher, since sorting is non-trivial
-        if (descending) {
-            podcasts.sortedByDescending { it.lastEpisodeDate }
-        } else {
-            podcasts.sortedBy { it.lastEpisodeDate }
-        }
-    }
+    fun isEmpty() = _items.value.isEmpty()
 }
