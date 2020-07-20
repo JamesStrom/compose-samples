@@ -25,7 +25,7 @@ import com.example.jetsnack.ui.utils.ProvideInsets
 fun JetsnackApp() {
     ProvideInsets {
         JetsnackTheme {
-            Home(onSnackClick = { /* todo */ })
+            Home()
         }
     }
 }
