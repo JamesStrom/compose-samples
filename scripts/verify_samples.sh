@@ -16,11 +16,9 @@
 
 ########################################################################
 #
-# Allows running of ./gradlew commands across all projects in
-# folders of the current directory.
+# Verifies samples build, lint error free and are formatted correctly.
 #
-# Example: To run build over all projects run:
-#     ./scripts/gradlew_recursive.sh build
+# Example: ./scripts/verify_samples.sh
 #
 ########################################################################
 
@@ -28,3 +26,6 @@ set -xe
 
 ./scripts/gradlew_recursive.sh assembleDebug
 ./scripts/gradlew_recursive.sh lintDebug
+if ! ./scripts/gradlew_recursive.sh --init-script buildscripts/init.gradle.kts spotlessCheck ; then
+    echo "Formatting error. Try running scripts/format.sh"
+fi
