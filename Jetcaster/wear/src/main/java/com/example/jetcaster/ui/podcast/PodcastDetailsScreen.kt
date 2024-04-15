@@ -17,7 +17,6 @@
 package com.example.jetcaster.ui.podcast
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -42,8 +41,8 @@ import com.example.jetcaster.core.data.database.model.EpisodeToPodcast
 import com.example.jetcaster.core.data.database.model.toPlayerEpisode
 import com.example.jetcaster.core.model.PlayerEpisode
 import com.example.jetcaster.core.model.PodcastInfo
+import com.example.jetcaster.ui.components.LoadingEntityScreen
 import com.google.android.horologist.annotations.ExperimentalHorologistApi
-import com.google.android.horologist.composables.PlaceholderChip
 import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults
 import com.google.android.horologist.compose.layout.ScalingLazyColumnDefaults.padding
 import com.google.android.horologist.compose.layout.ScreenScaffold
@@ -125,19 +124,18 @@ fun PodcastDetailsScreen(
                 )
             }
 
-            PodcastDetailsScreenState.Empty,
+            PodcastDetailsScreenState.Empty -> {
+                AlertDialog(
+                    showDialog = true,
+                    onDismiss = { onErrorDialogCancelClick },
+                    message = stringResource(R.string.podcasts_no_episode_podcasts)
+                )
+            }
             PodcastDetailsScreenState.Loading -> {
-                Column {
-                    PlaceholderChip(colors = ChipDefaults.secondaryChipColors())
-                }
+                LoadingEntityScreen(columnState)
             }
         }
     }
-    AlertDialog(
-        showDialog = viewState == PodcastDetailsScreenState.Empty,
-        onDismiss = { onErrorDialogCancelClick },
-        message = stringResource(R.string.podcasts_no_episode_podcasts)
-    )
 }
 
 @OptIn(ExperimentalHorologistApi::class)
@@ -146,7 +144,8 @@ fun ButtonsContent(
     episodes: List<EpisodeToPodcast>,
     onChangeSpeedButtonClick: () -> Unit,
     onPlayButtonClick: () -> Unit,
-    onPlayEpisode: (PlayerEpisode) -> Unit
+    onPlayEpisode: (PlayerEpisode) -> Unit,
+    enabled: Boolean = true
 ) {
 
     Row(
@@ -160,6 +159,7 @@ fun ButtonsContent(
             imageVector = ImageVector.vectorResource(R.drawable.speed),
             contentDescription = stringResource(id = R.string.speed_button_content_description),
             onClick = { onChangeSpeedButtonClick() },
+            enabled = enabled,
             modifier = Modifier
                 .weight(weight = 0.3F, fill = false),
         )
@@ -171,6 +171,7 @@ fun ButtonsContent(
                 onPlayButtonClick()
                 onPlayEpisode(episodes[0].toPlayerEpisode())
             },
+            enabled = enabled,
             modifier = Modifier
                 .weight(weight = 0.3F, fill = false),
         )
