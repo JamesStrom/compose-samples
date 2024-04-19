@@ -37,6 +37,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jetcaster.core.data.database.model.asExternalModel
+import com.example.jetcaster.core.data.database.model.toPlayerEpisode
 import com.example.jetcaster.core.data.repository.EpisodeStore
 import com.example.jetcaster.core.data.repository.PodcastStore
 import com.example.jetcaster.core.model.PlayerEpisode
@@ -47,7 +48,9 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -62,7 +65,7 @@ class PodcastDetailsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val podcastUri: String =
-        savedStateHandle.get<String>(PodcastDetails.podcastUri).let {
+        savedStateHandle.get<String>(PodcastDetails.PODCAST_URI).let {
             Uri.decode(it)
         }
 
@@ -76,16 +79,26 @@ class PodcastDetailsViewModel @Inject constructor(
         null
     )
 
+    private val episodeListFlow = podcastFlow.flatMapLatest {
+        if (it != null) {
+            episodeStore.episodesInPodcast(it.podcast.uri)
+        } else {
+            flowOf(emptyList())
+        }
+    }.map { list ->
+        list.map { it.toPlayerEpisode() }
+    }
+
     val uiState: StateFlow<PodcastDetailsScreenState> =
         combine(
             podcastFlow,
-            episodeStore.episodesInPodcast(podcastUri)
-        ) { podcast, episodeToPodcasts ->
+            episodeListFlow
+        ) { podcast, episodes ->
             if (podcast != null) {
                 PodcastDetailsScreenState.Loaded(
                     podcast = podcast.podcast.asExternalModel()
                         .copy(isSubscribed = podcast.isFollowed),
-                    episodeList = episodeToPodcasts,
+                    episodeList = episodes,
                 )
             } else {
                 PodcastDetailsScreenState.Empty
@@ -96,8 +109,8 @@ class PodcastDetailsViewModel @Inject constructor(
             PodcastDetailsScreenState.Loading,
         )
 
-    fun onPlayEpisode(episode: PlayerEpisode) {
-        episodePlayer.currentEpisode = episode
-        episodePlayer.play()
+    fun onPlayEpisodes(episodes: List<PlayerEpisode>) {
+        episodePlayer.currentEpisode = episodes[0]
+        episodePlayer.play(episodes)
     }
 }
