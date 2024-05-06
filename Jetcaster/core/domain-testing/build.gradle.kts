@@ -31,8 +31,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.data)
-    implementation(project(":core:domain"))
+    implementation(projects.core.domain)
 
     coreLibraryDesugaring(libs.core.jdk.desugaring)
 
